@@ -1,4 +1,4 @@
-// 회식 기록 통계 웹앱 - JavaScript
+// 회식 기록 통계 웹앱 - 완전한 JavaScript
 class DinnerTracker {
     constructor() {
         this.records = JSON.parse(localStorage.getItem('dinnerRecords') || '[]');
@@ -471,6 +471,3 @@ class DinnerTracker {
             type: 'bar',
             data: {
                 labels: monthlyData.map(d => d.month),
-                datasets: [{
-                    label: '회식 횟수',
-                    data: monthlyData.map(d => d.count
