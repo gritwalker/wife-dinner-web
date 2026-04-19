@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>회식 기록 통계 - 논리적 대응 웹앱</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-chart-bar"></i> 회식 기록 통계</h1>
+            <p class="subtitle">논리적 대응을 위한 데이터 기반 통계 웹앱</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="record"><i class="fas fa-edit"></i> 기록</button>
+            <button class="tab-btn" data-tab="stats"><i class="fas fa-chart-pie"></i> 통계</button>
+            <button class="tab-btn" data-tab="calendar"><i class="fas fa-calendar"></i> 달력</button>
+            <button class="tab-btn" data-tab="argument"><i class="fas fa-gavel"></i> 대응</button>
+        </nav>
+
+        <main class="main-content">
+            <!-- 기록 탭 -->
+            <div id="record-tab" class="tab-content active">
+                <div class="card">
+                    <h2><i class="fas fa-plus-circle"></i> 새 회식 기록 추가</h2>
+                    <form id="record-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="date"><i class="fas fa-calendar-day"></i> 날짜</label>
+                                <input type="date" id="date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="partner"><i class="fas fa-user"></i> 파트너</label>
+                                <input type="text" id="partner" placeholder="예: 김과장, 박대리" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="start-time"><i class="fas fa-clock"></i> 시작 시간</label>
+                                <input type="time" id="start-time" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="end-time"><i class="fas fa-clock"></i> 종료 시간</label>
+                                <input type="time" id="end-time" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="location"><i class="fas fa-map-marker-alt"></i> 장소</label>
+                            <input type="text" id="location" placeholder="예: 회사 근처 술집" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="notes"><i class="fas fa-sticky-note"></i> 특이사항 (선택)</label>
+                            <textarea id="notes" rows="3" placeholder="예: 특별한 일 있었음"></textarea>
+                        </div>
+                        
+                        <div class="duration-display">
+                            <span>예상 회식 시간: </span>
+                            <span id="duration">0시간 0분</span>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i> 회식 기록 저장
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="card">
+                    <h2><i class="fas fa-history"></i> 기록 목록</h2>
+                    <div id="records-list" class="records-list">
+                        <!-- 기록 목록이 여기에 동적으로 추가됩니다 -->
+                        <div class="empty-state">
+                            <i class="fas fa-utensils fa-3x"></i>
+                            <p>아직 기록된 회식이 없습니다</p>
+                            <p>위 폼을 사용하여 첫 번째 기록을 추가하세요</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 통계 탭 -->
+            <div id="stats-tab" class="tab-content">
+                <div class="stats-grid">
+                    <div class="card stat-card">
+                        <h3><i class="fas fa-calendar-week"></i> 이번 달 통계</h3>
+                        <div class="stat-item">
+                            <span>총 회식 횟수</span>
+                            <span class="stat-value" id="month-count">0회</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>총 회식 시간</span>
+                            <span class="stat-value" id="month-hours">0시간</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>평균 회식 시간</span>
+                            <span class="stat-value" id="month-avg">0분</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card stat-card">
+                        <h3><i class="fas fa-chart-line"></i> 올해 통계</h3>
+                        <div class="stat-item">
+                            <span>총 회식 횟수</span>
+                            <span class="stat-value" id="year-count">0회</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>총 회식 시간</span>
+                            <span class="stat-value" id="year-hours">0시간</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card stat-card">
+                        <h3><i class="fas fa-crown"></i> 최다 회식 파트너</h3>
+                        <div class="stat-item">
+                            <span>이름</span>
+                            <span class="stat-value" id="top-partner">없음</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>회식 횟수</span>
+                            <span class="stat-value" id="top-count">0회</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>총 시간</span>
+                            <span class="stat-value" id="top-hours">0시간</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3><i class="fas fa-chart-bar"></i> 월별 회식 횟수 추이</h3>
+                    <div class="chart-container">
+                        <canvas id="monthly-chart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="card" id="partner-stats-card" style="display: none;">
+                    <h3><i class="fas fa-users"></i> 파트너별 통계</h3>
+                    <div id="partner-stats">
+                        <!-- 파트너별 통계가 여기에 추가됩니다 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 달력 탭 -->
+            <div id="calendar-tab" class="tab-content">
+                <div class="card">
+                    <h2><i class="fas fa-calendar-alt"></i> 회식 달력</h2>
+                    <div class="calendar-header">
+                        <button id="prev-month" class="btn-icon"><i class="fas fa-chevron-left"></i></button>
+                        <h3 id="current-month">2026년 4월</h3>
+                        <button id="next-month" class="btn-icon"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <div class="calendar">
+                        <div class="calendar-weekdays">
+                            <div>일</div>
+                            <div>월</div>
+                            <div>화</div>
+                            <div>수</div>
+                            <div>목</div>
+                            <div>금</div>
+                            <div>토</div>
+                        </div>
+                        <div id="calendar-days" class="calendar-days">
+                            <!-- 달력 날짜가 여기에 동적으로 추가됩니다 -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3><i class="fas fa-list"></i> 선택한 날짜의 기록</h3>
+                    <div id="selected-date">날짜를 선택하세요</div>
+                    <div id="day-records" class="records-list">
+                        <!-- 선택한 날짜의 기록이 여기에 표시됩니다 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 대응 탭 -->
+            <div id="argument-tab" class="tab-content">
+                <div class="card">
+                    <h2><i class="fas fa-gavel"></i> 논리적 대응 자료</h2>
+                    <div class="argument-card">
+                        <h3><i class="fas fa-lightbulb"></i> 이렇게 말해보세요:</h3>
+                        <div class="suggested-response" id="suggested-response">
+                            데이터가 부족합니다. 먼저 회식 기록을 추가해주세요.
+                        </div>
+                    </div>
+                    
+                    <div class="argument-points">
+                        <h3><i class="fas fa-chart-line"></i> 상세 논거:</h3>
+                        <ul id="argument-points">
+                            <li>데이터가 부족합니다. 먼저 회식 기록을 추가해주세요.</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3><i class="fas fa-search"></i> 회식 패턴 분석</h3>
+                    <div class="pattern-analysis">
+                        <div class="pattern-item">
+                            <span>가장 많은 요일</span>
+                            <span class="pattern-value" id="most-day">데이터 없음</span>
+                        </div>
+                        <div class="pattern-item">
+                            <span>가장 많은 시간대</span>
+                            <span class="pattern-value" id="most-time">데이터 없음</span>
+                        </div>
+                        <div class="pattern-item">
+                            <span>평균 회식 시간</span>
+                            <span class="pattern-value" id="avg-duration">데이터 없음</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3><i class="fas fa-tips"></i> 대응 팁</h3>
+                    <div class="tips">
+                        <div class="tip">
+                            <h4><i class="fas fa-database"></i> 1. 데이터로 말하기</h4>
+                            <p>감정적인 주장보다는 앱의 통계 데이터를 보여주세요.</p>
+                        </div>
+                        <div class="tip">
+                            <h4><i class="fas fa-balance-scale"></i> 2. 비교 제시하기</h4>
+                            <p>과거 데이터와 비교하여 변화를 보여주세요.</p>
+                        </div>
+                        <div class="tip">
+                            <h4><i class="fas fa-calculator"></i> 3. 구체적인 숫자</h4>
+                            <p>"며칠"이 아니라 "지난달 3번, 이번달 2번"처럼 구체적으로.</p>
+                        </div>
+                        <div class="tip">
+                            <h4><i class="fas fa-project-diagram"></i> 4. 패턴 강조</h4>
+                            <p>회식 패턴이 일관적이지 않음을 강조하세요.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="refresh-data" class="btn-secondary">
+                    <i class="fas fa-sync-alt"></i> 데이터 새로고침
+                </button>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>© 2026 회식 기록 통계 웹앱 - 논리적 대응을 위한 데이터 기반 도구</p>
+            <p class="github-link">
+                <i class="fab fa-github"></i> 
+                <a href="https://github.com/david/wife-dinner-web" target="_blank">GitHub 저장소</a>
+            </p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
